@@ -136,7 +136,7 @@ class MainActivity : Activity() {
 
         if (::webView.isInitialized) {
             webView.post {
-                if (!activityDestroyed && !webView.isDestroyed) {
+                if (!activityDestroyed) {
                     webView.evaluateJavascript(
                         "window.SECURITYPiFolderResult && window.SECURITYPiFolderResult($hasSelectedFolder);",
                         null
@@ -150,7 +150,7 @@ class MainActivity : Activity() {
         if (activityDestroyed) return
 
         mainHandler.post {
-            if (!activityDestroyed && ::webView.isInitialized && !webView.isDestroyed) {
+            if (!activityDestroyed && ::webView.isInitialized) {
                 webView.evaluateJavascript(script, null)
             }
         }
@@ -214,7 +214,7 @@ class MainActivity : Activity() {
                         } catch (e: Exception) {
                             errors++
                             sendScanEvent(
-                                "window.SECURITYPiScanFile && "
+                                "window.SECURITYPiScanFile && " +
                                 "window.SECURITYPiScanFile(" +
                                 "${JSONObject.quote(fileName)},''," +
                                 "${JSONObject.quote(e.message ?: "Read error")});"
