@@ -2,6 +2,10 @@ package com.securitypi.app
 
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import android.app.Activity
+import android.widget.ImageView
+import android.widget.FrameLayout
+import android.view.View
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -82,6 +86,13 @@ class MainActivity : Activity() {
             prefs.edit().remove("selected_folder_uri").apply()
         }
 
+        val splashView = ImageView(this).apply {
+            setImageResource(R.drawable.security_pi_splash)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setBackgroundColor(Color.rgb(5, 8, 7))
+            contentDescription = "SECURITY Pi"
+        }
+
         webView = WebView(this).apply {
             addJavascriptInterface(StorageBridge(), "SecurityPiAndroid")
             settings.javaScriptEnabled = true
@@ -102,12 +113,43 @@ class MainActivity : Activity() {
                     return request.url.toString().substringBefore("#") !=
                         "file:///android_asset/index.html"
                 }
+
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    if (url?.substringBefore("#") == "file:///android_asset/index.html") {
+                        splashView.animate().cancel()
+                        splashView.animate()
+                            .alpha(0f)
+                            .setDuration(250)
+                            .withEndAction {
+                                splashView.visibility = View.GONE
+                            }
+                            .start()
+                    }
+                }
             }
             webChromeClient = WebChromeClient()
             loadUrl("file:///android_asset/index.html")
         }
 
-        setContentView(webView)
+        val root = FrameLayout(this).apply {
+            addView(
+                webView,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
+                )
+            )
+            addView(
+                splashView,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
+                )
+            )
+        }
+
+        setContentView(root)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
