@@ -2,9 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:label="SECURITY Pi"
-        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:theme="@style/Theme.SecurityPi.Starting"
         android:usesCleartextTraffic="false">
 
         <activity

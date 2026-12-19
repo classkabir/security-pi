@@ -7,6 +7,12 @@ android {
     namespace = "com.securitypi.app"
     compileSdk = 35
 
+    sourceSets {
+        getByName("main") {
+            assets.srcDir("../web")
+        }
+    }
+
     defaultConfig {
         applicationId = "com.securitypi.app"
         minSdk = 26
@@ -29,4 +35,8 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+dependencies {
+    implementation("androidx.documentfile:documentfile:1.0.1")
+    implementation("androidx.core:core-splashscreen:1.0.1")
 }

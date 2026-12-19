@@ -1,0 +1,12 @@
+.gradle/
+build/
+**/build/
+local.properties
+*.apk
+*.aab
+artifacts/
+__pycache__/
+*.py[cod]
+*.pre-web
+
+*.pre-lifecycle-fix

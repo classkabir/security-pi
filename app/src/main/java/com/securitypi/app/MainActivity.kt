@@ -1,121 +1,289 @@
 package com.securitypi.app
 
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import android.app.Activity
 import android.os.Bundle
-import android.graphics.Color
-import android.graphics.Typeface
-import android.view.Gravity
-import android.widget.LinearLayout
-import android.widget.TextView
+import android.os.Handler
+import android.os.Looper
+import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
+import android.content.Intent
+import android.net.Uri
+import androidx.documentfile.provider.DocumentFile
+import java.security.MessageDigest
+import org.json.JSONObject
+import java.util.concurrent.atomic.AtomicBoolean
+import android.webkit.JavascriptInterface
+import android.webkit.WebResourceRequest
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.webkit.WebSettings
 
 class MainActivity : Activity() {
 
-    private val bg = Color.rgb(5, 12, 28)
-    private val panel = Color.rgb(13, 27, 50)
-    private val blue = Color.rgb(0, 190, 255)
-    private val white = Color.WHITE
-    private var english = false
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        showHome()
+    private lateinit var webView: WebView
+    companion object {
+        private const val REQUEST_FOLDER = 1001
+        private const val MAX_SCAN_FILES = 10000
+        private const val MAX_SCAN_DEPTH = 64
     }
 
-    private fun showHome() {
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(22, 35, 22, 24)
-            setBackgroundColor(bg)
-        }
+    @Volatile private var selectedFolderUri: Uri? = null
+    @Volatile private var activityDestroyed = false
+    private val folderScanRunning = AtomicBoolean(false)
+    private val scanExecutor = Executors.newSingleThreadExecutor()
+    private val mainHandler = Handler(Looper.getMainLooper())
 
-        fun text(value: String, size: Float, color: Int, bold: Boolean = false): TextView {
-            return TextView(this).apply {
-                text = value
-                textSize = size
-                setTextColor(color)
-                gravity = Gravity.CENTER
-                if (bold) setTypeface(null, Typeface.BOLD)
-                setPadding(8, 12, 8, 12)
+    inner class StorageBridge {
+        @JavascriptInterface
+        fun chooseFolder() {
+            runOnUiThread {
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                    addFlags(Intent.FLAG_GRANT_PREFIX_URI_PERMISSION)
+                }
+                startActivityForResult(intent, REQUEST_FOLDER)
             }
         }
 
-        val title = text("SECURITY Pi", 29f, blue, true)
-        root.addView(title)
+        @JavascriptInterface
+        fun startFolderScan(): Boolean {
+            val folderUri = selectedFolderUri ?: return false
+            if (!folderScanRunning.compareAndSet(false, true)) return false
 
-        root.addView(
-            text(
-                if (english) "ANDROID SECURITY CENTER" else "مرکز امنیت اندروید",
-                14f, white
+            return try {
+                scanExecutor.execute {
+                    runFolderScan(folderUri)
+                }
+                true
+            } catch (_: RejectedExecutionException) {
+                folderScanRunning.set(false)
+                false
+            }
+        }
+    }
+
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
+        super.onCreate(savedInstanceState)
+
+        val prefs = getSharedPreferences("security_pi", MODE_PRIVATE)
+        selectedFolderUri = prefs.getString("selected_folder_uri", null)
+            ?.let { Uri.parse(it) }
+            ?.takeIf { savedUri ->
+                contentResolver.persistedUriPermissions.any {
+                    it.uri == savedUri && it.isReadPermission
+                }
+            }
+        if (selectedFolderUri == null) {
+            prefs.edit().remove("selected_folder_uri").apply()
+        }
+
+        webView = WebView(this).apply {
+            addJavascriptInterface(StorageBridge(), "SecurityPiAndroid")
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.allowFileAccessFromFileURLs = false
+            settings.allowUniversalAccessFromFileURLs = false
+            settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            settings.javaScriptCanOpenWindowsAutomatically = false
+            settings.setSupportMultipleWindows(false)
+            settings.safeBrowsingEnabled = true
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(
+                    view: WebView?,
+                    request: WebResourceRequest?
+                ): Boolean {
+                    if (request == null) return true
+                    if (!request.isForMainFrame) return true
+                    return request.url.toString().substringBefore("#") !=
+                        "file:///android_asset/index.html"
+                }
+            }
+            webChromeClient = WebChromeClient()
+            loadUrl("file:///android_asset/index.html")
+        }
+
+        setContentView(webView)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_FOLDER) return
+
+        val uri = if (resultCode == RESULT_OK) data?.data else null
+        val success = try {
+            if (uri != null) {
+                val flags = data?.flags?.and(Intent.FLAG_GRANT_READ_URI_PERMISSION) ?: 0
+                if (flags and Intent.FLAG_GRANT_READ_URI_PERMISSION == 0) {
+                    false
+                } else {
+                    contentResolver.takePersistableUriPermission(uri, flags)
+                    selectedFolderUri = uri
+                    getSharedPreferences("security_pi", MODE_PRIVATE)
+                        .edit().putString("selected_folder_uri", uri.toString()).apply()
+                    true
+                }
+            } else false
+        } catch (_: Exception) {
+            false
+        }
+
+        val hasSelectedFolder = selectedFolderUri != null
+
+        if (::webView.isInitialized) {
+            webView.post {
+                if (!activityDestroyed && !webView.isDestroyed) {
+                    webView.evaluateJavascript(
+                        "window.SECURITYPiFolderResult && window.SECURITYPiFolderResult($hasSelectedFolder);",
+                        null
+                    )
+                }
+            }
+        }
+    }
+
+    private fun sendScanEvent(script: String) {
+        if (activityDestroyed) return
+
+        mainHandler.post {
+            if (!activityDestroyed && ::webView.isInitialized && !webView.isDestroyed) {
+                webView.evaluateJavascript(script, null)
+            }
+        }
+    }
+
+    private fun runFolderScan(folderUri: Uri) {
+        var scanned = 0
+        var errors = 0
+        var limitReached = false
+        var fatalError = ""
+
+        try {
+            val root = DocumentFile.fromTreeUri(this, folderUri)
+                ?: throw IllegalStateException("Selected folder is unavailable")
+
+            if (!root.isDirectory) {
+                throw IllegalStateException("Selected location is not a folder")
+            }
+
+            val stack = java.util.ArrayDeque<Pair<DocumentFile, Int>>()
+            stack.addLast(Pair(root, 0))
+
+            while (stack.isNotEmpty() && !activityDestroyed && !Thread.currentThread().isInterrupted) {
+                val (directory, depth) = stack.removeLast()
+
+                val children = try {
+                    directory.listFiles()
+                } catch (_: Exception) {
+                    errors++
+                    continue
+                }
+
+                for (child in children) {
+                    if (activityDestroyed || Thread.currentThread().isInterrupted) break
+                    if (child.isDirectory) {
+                        if (depth < MAX_SCAN_DEPTH) {
+                            stack.addLast(Pair(child, depth + 1))
+                        } else {
+                            errors++
+                        }
+                    } else if (child.isFile) {
+                        if (scanned >= MAX_SCAN_FILES) {
+                            limitReached = true
+                            break
+                        }
+
+                        scanned++
+                        val fileName = child.name ?: "unknown"
+
+                        try {
+                            val hash = calculateSha256(child)
+                            sendScanEvent(
+                                "window.SECURITYPiScanFile && " +
+                                "window.SECURITYPiScanFile(" +
+                                "${JSONObject.quote(fileName)}," +
+                                "${JSONObject.quote(hash)},'');"
+                            )
+                        } catch (e: InterruptedException) {
+                            Thread.currentThread().interrupt()
+                            break
+                        } catch (e: Exception) {
+                            errors++
+                            sendScanEvent(
+                                "window.SECURITYPiScanFile && "
+                                "window.SECURITYPiScanFile(" +
+                                "${JSONObject.quote(fileName)},''," +
+                                "${JSONObject.quote(e.message ?: "Read error")});"
+                            )
+                        }
+
+                        sendScanEvent(
+                            "window.SECURITYPiScanProgress && " +
+                            "window.SECURITYPiScanProgress(" +
+                            "$scanned,$errors,${JSONObject.quote(fileName)});"
+                        )
+                    }
+                }
+
+                if (limitReached) break
+            }
+        } catch (e: Exception) {
+            fatalError = e.message ?: "Folder scan failed"
+            errors++
+        } finally {
+            folderScanRunning.set(false)
+
+            sendScanEvent(
+                "window.SECURITYPiScanComplete && " +
+                "window.SECURITYPiScanComplete(" +
+                "$scanned,$errors,$limitReached," +
+                "${JSONObject.quote(fatalError)});"
             )
-        )
+        }
+    }
 
-        val status = text(
-            if (english) "● PROTECTION CENTER" else "● مرکز حفاظت",
-            18f, Color.rgb(80, 230, 160), true
-        )
-        root.addView(status)
+    private fun calculateSha256(file: DocumentFile): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        val input = contentResolver.openInputStream(file.uri)
+            ?: throw IllegalStateException("Cannot open file")
+        input.use { stream ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                if (activityDestroyed || Thread.currentThread().isInterrupted) {
+                    throw InterruptedException("Folder scan cancelled")
+                }
+                val count = stream.read(buffer)
+                if (count < 0) break
+                if (count > 0) digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
 
-        val description = if (english)
-            "Independent security tools for your device"
-        else
-            "ابزارهای مستقل امنیتی برای محافظت از دستگاه شما"
+    override fun onDestroy() {
+        activityDestroyed = true
+        scanExecutor.shutdownNow()
 
-        root.addView(text(description, 14f, white))
+        if (::webView.isInitialized) {
+            webView.stopLoading()
+            webView.removeJavascriptInterface("SecurityPiAndroid")
+            (webView.parent as? android.view.ViewGroup)?.removeView(webView)
+            webView.destroy()
+        }
 
-        val features = if (english) {
-            listOf(
-                "FILE SCANNER" to "Scan selected files for known threats",
-                "APP SECURITY" to "Review accessible app information",
-                "LINK PROTECTION" to "Check suspicious website addresses",
-                "PRIVACY AUDIT" to "Review permissions and privacy risks",
-                "NETWORK SECURITY" to "Inspect network security settings",
-                "SECURITY REPORTS" to "View scan history and findings"
-            )
+        super.onDestroy()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (::webView.isInitialized && webView.canGoBack()) {
+            webView.goBack()
         } else {
-            listOf(
-                "اسکن فایل‌ها" to "بررسی فایل‌های انتخاب‌شده برای تهدیدات شناخته‌شده",
-                "امنیت برنامه‌ها" to "بررسی اطلاعات قابل‌دسترسی برنامه‌ها",
-                "محافظت از لینک‌ها" to "بررسی نشانی وب‌سایت‌های مشکوک",
-                "ارزیابی حریم خصوصی" to "بررسی مجوزها و خطرات حریم خصوصی",
-                "امنیت شبکه" to "ارزیابی تنظیمات امنیت شبکه",
-                "گزارش‌های امنیتی" to "مشاهده سوابق و نتایج بررسی‌ها"
-            )
+            super.onBackPressed()
         }
-
-        features.forEach { item ->
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(12, 5, 12, 5)
-                setBackgroundColor(panel)
-            }
-
-            card.addView(text(item.first, 16f, blue, true))
-            card.addView(text(item.second, 12f, white))
-
-            val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                setMargins(0, 7, 0, 7)
-            }
-
-            root.addView(card, params)
-        }
-
-        val language = TextView(this).apply {
-            text = if (english) "فارسی" else "English"
-            textSize = 15f
-            setTextColor(blue)
-            gravity = Gravity.CENTER
-            setPadding(12, 18, 12, 12)
-            setOnClickListener {
-                english = !english
-                showHome()
-            }
-        }
-
-        root.addView(language)
-        setContentView(root)
     }
 }

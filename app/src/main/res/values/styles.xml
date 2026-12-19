@@ -1,0 +1,18 @@
+<resources>
+
+    <style name="Theme.SecurityPi" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#050807</item>
+        <item name="android:navigationBarColor">#050807</item>
+        <item name="android:windowBackground">#050807</item>
+    </style>
+
+    <style name="Theme.SecurityPi.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#050807</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/security_pi_icon_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">#050807</item>
+        <item name="postSplashScreenTheme">@style/Theme.SecurityPi</item>
+    </style>
+
+</resources>

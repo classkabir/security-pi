@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050c1c">
+  <title>SECURITY Pi</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="shield">π</div>
+      <div>
+        <h1>SECURITY <span>Pi</span></h1>
+        <small data-i18n="subtitle">مرکز امنیت هوشمند اندروید</small>
+      </div>
+    </div>
+    <button id="language" class="lang">EN</button>
+  </header>
+
+  <main>
+    <!-- Main security status -->
+    <section class="hero">
+      <div class="hero-icon">⬡</div>
+      <div>
+        <div class="eyebrow" data-i18n="independent">محافظت مستقل دستگاه</div>
+        <h2 data-i18n="welcome">امنیت، تحت کنترل شما</h2>
+        <p data-i18n="description">ابزارهای بررسی و ارزیابی امنیت دستگاه</p>
+      </div>
+      <div class="status">
+        <i></i>
+        <span>UI READY</span>
+      </div>
+    </section>
+
+    <!-- Security status panel -->
+    <section class="security-panel">
+      <div class="panel-top">
+        <div>
+          <span class="panel-label">DEVICE SECURITY</span>
+          <h2>وضعیت مرکز امنیت</h2>
+        </div>
+        <span class="status-tag">در حال توسعه</span>
+      </div>
+
+      <div class="security-state">
+        <div class="security-symbol">⌑</div>
+        <div>
+          <strong>موتورهای امنیتی هنوز فعال نیستند</strong>
+          <p>برای شروع بررسی واقعی، ابتدا موتورهای اسکن باید تکمیل شوند.</p>
+        </div>
+      </div>
+
+      <button class="scan-cta tool" data-page="scanner">
+        <span class="scan-symbol">⌕</span>
+        <span>ورود به بخش اسکن</span>
+        <span class="scan-arrow">←</span>
+      </button>
+    </section>
+
+    <!-- Overview -->
+    <section class="overview">
+      <div class="overview-card">
+        <span class="overview-icon">◷</span>
+        <small>آخرین بررسی</small>
+        <strong>هنوز انجام نشده</strong>
+      </div>
+      <div class="overview-card">
+        <span class="overview-icon">◈</span>
+        <small>وضعیت موتور</small>
+        <strong>در حال توسعه</strong>
+      </div>
+    </section>
+
+    <!-- Security tools -->
+    <div class="section-heading">
+      <h3 data-i18n="tools">ابزارهای امنیتی</h3>
+      <span>SECURITY CENTER</span>
+    </div>
+
+    <section class="grid" id="tools">
+      <button class="tool" data-page="scanner">
+        <b class="tool-icon">⌕</b>
+        <strong data-i18n="scanner">اسکن فایل‌ها</strong>
+        <small data-i18n="scannerDesc">بررسی فایل‌های انتخابی</small>
+        <span class="arrow">←</span>
+      </button>
+
+      <button class="tool" data-page="apps">
+        <b class="tool-icon">▣</b>
+        <strong data-i18n="apps">امنیت برنامه‌ها</strong>
+        <small data-i18n="appsDesc">ارزیابی برنامه‌های نصب‌شده</small>
+        <span class="arrow">←</span>
+      </button>
+
+      <button class="tool" data-page="links">
+        <b class="tool-icon">↗</b>
+        <strong data-i18n="links">محافظت از لینک‌ها</strong>
+        <small data-i18n="linksDesc">بررسی نشانی‌های مشکوک</small>
+        <span class="arrow">←</span>
+      </button>
+
+      <button class="tool" data-page="privacy">
+        <b class="tool-icon">◈</b>
+        <strong data-i18n="privacy">حریم خصوصی</strong>
+        <small data-i18n="privacyDesc">بررسی مجوزها و دسترسی‌ها</small>
+        <span class="arrow">←</span>
+      </button>
+
+      <button class="tool" data-page="network">
+        <b class="tool-icon">⌘</b>
+        <strong data-i18n="network">امنیت شبکه</strong>
+        <small data-i18n="networkDesc">بررسی وضعیت اتصال</small>
+        <span class="arrow">←</span>
+      </button>
+
+      <button class="tool" data-page="reports">
+        <b class="tool-icon">▤</b>
+        <strong data-i18n="reports">گزارش‌ها</strong>
+        <small data-i18n="reportsDesc">سوابق بررسی امنیتی</small>
+        <span class="arrow">←</span>
+      </button>
+    </section>
+
+    <!-- Recent activity -->
+    <section class="activity-panel">
+      <div class="activity-heading">
+        <h3>فعالیت‌های اخیر</h3>
+        <span>RECENT ACTIVITY</span>
+      </div>
+      <div class="empty-activity">
+        <span>◷</span>
+        <p>هنوز فعالیت امنیتی ثبت نشده است.</p>
+      </div>
+    </section>
+
+    <!-- Internal pages -->
+    <section id="workspace" class="workspace" hidden>
+      <button id="back" class="back">
+        ← <span data-i18n="back">بازگشت</span>
+      </button>
+      <h2 id="pageTitle"></h2>
+      <p id="pageDescription"></p>
+      <div id="pageContent"></div>
+    </section>
+
+    <section class="notice">
+      <span>ⓘ</span>
+      <p data-i18n="notice">
+        رابط کاربری آماده است؛ موتورهای بررسی امنیتی هنوز در حال توسعه هستند.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    SECURITY Pi <span>•</span>
+    <span data-i18n="footer">امنیت مستقل، کنترل هوشمند</span>
+  </footer>
+
+  <script src="js/threat-db.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
