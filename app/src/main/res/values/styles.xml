@@ -1,6 +1,6 @@
 <resources>
 
-    <style name="Theme.SecurityPi" parent="@android:style/Theme.Material.NoActionBar">
+    <style name="Theme.SpiderAntivirus" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:statusBarColor">#050807</item>
@@ -8,11 +8,11 @@
         <item name="android:windowBackground">#050807</item>
     </style>
 
-    <style name="Theme.SecurityPi.Starting" parent="Theme.SplashScreen">
+    <style name="Theme.SpiderAntivirus.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">#050807</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/security_pi_icon_foreground</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/spider_antivirus_icon_webp</item>
         <item name="windowSplashScreenIconBackgroundColor">#050807</item>
-        <item name="postSplashScreenTheme">@style/Theme.SecurityPi</item>
+        <item name="postSplashScreenTheme">@style/Theme.SpiderAntivirus</item>
     </style>
 
 </resources>

@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050c1c">
-  <title>SECURITY Pi</title>
+  <title>SPIDER Antivirus</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div class="spiderweb-bg" aria-hidden="true">
+    <img src="spiderweb.svg" alt="">
+  </div>
+
 
   <header class="topbar">
     <div class="brand">
-      <div class="shield">π</div>
-      <div>
-        <h1>SECURITY <span>Pi</span></h1>
-        <small data-i18n="subtitle">مرکز امنیت هوشمند اندروید</small>
-      </div>
+      <img class="brand-logo" src="logo.png" alt="SPIDER ANTIVIRUS">
     </div>
     <button id="language" class="lang">EN</button>
   </header>
@@ -46,7 +46,7 @@
       </div>
 
       <div class="security-state">
-        <div class="security-symbol">⌑</div>
+        <div class="security-symbol"><img src="security-shield.svg" alt="" aria-hidden="true"></div>
         <div>
           <strong>موتورهای امنیتی هنوز فعال نیستند</strong>
           <p>برای شروع بررسی واقعی، ابتدا موتورهای اسکن باید تکمیل شوند.</p>
@@ -54,7 +54,9 @@
       </div>
 
       <button class="scan-cta tool" data-page="scanner">
-        <span class="scan-symbol">⌕</span>
+        <span class="scan-symbol">
+          <img src="spider-antivirus-icon.webp" alt="SPIDER Antivirus">
+        </span>
         <span>ورود به بخش اسکن</span>
         <span class="scan-arrow">←</span>
       </button>
@@ -82,42 +84,42 @@
 
     <section class="grid" id="tools">
       <button class="tool" data-page="scanner">
-        <b class="tool-icon">⌕</b>
+        <b class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 11l2 2 4-4"/></svg></b>
         <strong data-i18n="scanner">اسکن فایل‌ها</strong>
         <small data-i18n="scannerDesc">بررسی فایل‌های انتخابی</small>
         <span class="arrow">←</span>
       </button>
 
       <button class="tool" data-page="apps">
-        <b class="tool-icon">▣</b>
+        <b class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></b>
         <strong data-i18n="apps">امنیت برنامه‌ها</strong>
         <small data-i18n="appsDesc">ارزیابی برنامه‌های نصب‌شده</small>
         <span class="arrow">←</span>
       </button>
 
       <button class="tool" data-page="links">
-        <b class="tool-icon">↗</b>
+        <b class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.5 14 9.5"/><path d="M8.5 15 6 17.5a4 4 0 0 1-5.5-5.8l4-4a4 4 0 0 1 5.7 0"/><path d="m15.5 9 2.5-2.5a4 4 0 0 1 5.5 5.8l-4 4a4 4 0 0 1-5.7 0"/></svg></b>
         <strong data-i18n="links">محافظت از لینک‌ها</strong>
         <small data-i18n="linksDesc">بررسی نشانی‌های مشکوک</small>
         <span class="arrow">←</span>
       </button>
 
       <button class="tool" data-page="privacy">
-        <b class="tool-icon">◈</b>
+        <b class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 20 6v5.5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6z"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg></b>
         <strong data-i18n="privacy">حریم خصوصی</strong>
         <small data-i18n="privacyDesc">بررسی مجوزها و دسترسی‌ها</small>
         <span class="arrow">←</span>
       </button>
 
       <button class="tool" data-page="network">
-        <b class="tool-icon">⌘</b>
+        <b class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="m10.8 7.2-4.5 8.5m6.9-8.5 4.5 8.5M7.5 18h9"/></svg></b>
         <strong data-i18n="network">امنیت شبکه</strong>
         <small data-i18n="networkDesc">بررسی وضعیت اتصال</small>
         <span class="arrow">←</span>
       </button>
 
       <button class="tool" data-page="reports">
-        <b class="tool-icon">▤</b>
+        <b class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 12h7M9 16h7"/></svg></b>
         <strong data-i18n="reports">گزارش‌ها</strong>
         <small data-i18n="reportsDesc">سوابق بررسی امنیتی</small>
         <span class="arrow">←</span>
@@ -154,8 +156,23 @@
     </section>
   </main>
 
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button type="button" class="nav-item active" data-nav="home">
+      <span class="nav-icon">⌂</span><span data-i18n="navHome">خانه</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="scanner">
+      <span class="nav-icon">⌕</span><span data-i18n="scanner">اسکن فایل‌ها</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="reports">
+      <span class="nav-icon">▤</span><span data-i18n="reports">گزارش‌ها</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="about">
+      <span class="nav-icon">ⓘ</span><span data-i18n="about">درباره سازنده</span>
+    </button>
+  </nav>
+
   <footer>
-    SECURITY Pi <span>•</span>
+    SPIDER Antivirus <span>•</span>
     <span data-i18n="footer">امنیت مستقل، کنترل هوشمند</span>
   </footer>
 

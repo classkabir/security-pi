@@ -489,7 +489,7 @@ footer span {
   }
 }
 
-/* SECURITY Pi - File Scanner */
+/* SPIDER Antivirus - File Scanner */
 .scanner-card {
   margin-top: 24px;
   padding: 22px;
@@ -567,7 +567,7 @@ footer span {
 }
 
 
-/* SECURITY Pi - Threat Result States */
+/* SPIDER Antivirus - Threat Result States */
 .threat-result {
   margin: 16px 0;
   padding: 15px;
@@ -664,4 +664,1955 @@ footer span {
 
 .advanced-tools #manualHashLookup {
   margin-top: 10px;
+}
+
+/* ==================================================
+   SPIDER Antivirus — Premium Security Interface
+   Phase 1: Visual redesign only
+   ================================================== */
+
+:root {
+  --bg: #080d0c;
+  --surface: #101816;
+  --surface-2: #151f1c;
+  --surface-3: #1b2924;
+  --border: rgba(176, 205, 190, .12);
+  --text: #edf5f0;
+  --muted: #91a39a;
+  --green: #28d69a;
+  --green-dark: #087c59;
+  --silver: #b8c8c0;
+  --blue: #28d69a;
+  --blue2: #16a875;
+  --line: rgba(176, 205, 190, .12);
+  --glow: rgba(40, 214, 154, .18);
+  --radius: 18px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% -15%, rgba(25, 115, 81, .19), transparent 55%),
+    var(--bg);
+  color: var(--text);
+  font-family: Tahoma, sans-serif;
+}
+
+.topbar {
+  background: rgba(8, 13, 12, .94);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+}
+
+.brand h1 {
+  color: var(--text);
+  letter-spacing: 1px;
+}
+
+.brand h1 span,
+.shield {
+  color: var(--green);
+}
+
+.shield {
+  background: rgba(40, 214, 154, .09);
+  border: 1px solid rgba(40, 214, 154, .28);
+  border-radius: 13px;
+}
+
+.lang,
+.back {
+  background: var(--surface-2);
+  color: var(--silver);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.hero {
+  background: linear-gradient(120deg, #14231d, #101816 65%, #10221b);
+  border: 1px solid rgba(40, 214, 154, .16);
+  border-radius: 22px;
+  padding: 25px;
+}
+
+.hero h2,
+.panel-top h2 {
+  color: var(--text);
+}
+
+.hero p,
+.security-state p,
+.overview-card small,
+.tool small,
+.empty-activity p {
+  color: var(--muted);
+}
+
+.hero-icon {
+  color: var(--green);
+}
+
+.status {
+  color: var(--green);
+}
+
+.status i {
+  background: var(--green);
+  box-shadow: 0 0 12px rgba(40, 214, 154, .7);
+}
+
+.security-panel,
+.overview-card,
+.tool,
+.activity-panel,
+.workspace,
+.notice {
+  background: linear-gradient(145deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, .16);
+}
+
+.security-panel {
+  padding: 23px;
+}
+
+.panel-label,
+.section-heading span,
+.activity-heading span {
+  color: var(--green);
+  letter-spacing: 1.4px;
+  font-size: 10px;
+}
+
+.status-tag {
+  background: rgba(40, 214, 154, .09);
+  color: var(--green);
+  border: 1px solid rgba(40, 214, 154, .2);
+  border-radius: 30px;
+  padding: 7px 12px;
+}
+
+.security-state {
+  background: rgba(5, 12, 9, .42);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 17px;
+}
+
+.security-symbol {
+  color: var(--silver);
+}
+
+.scan-cta {
+  background: linear-gradient(110deg, #087c59, #16a875);
+  color: #fff;
+  border: 1px solid rgba(91, 255, 190, .28);
+  border-radius: 14px;
+  min-height: 54px;
+  box-shadow: 0 7px 22px rgba(8, 124, 89, .2);
+  transition: transform .2s, filter .2s;
+}
+
+.scan-cta:active,
+.tool:active {
+  transform: scale(.98);
+}
+
+.overview-card {
+  padding: 19px;
+}
+
+.overview-card strong {
+  color: var(--text);
+}
+
+.overview-icon {
+  color: var(--green);
+}
+
+.section-heading,
+.activity-heading {
+  margin-bottom: 15px;
+}
+
+.section-heading h3,
+.activity-heading h3 {
+  color: var(--text);
+}
+
+.grid {
+  gap: 13px;
+}
+
+.tool {
+  position: relative;
+  padding: 19px;
+  text-align: right;
+  color: var(--text);
+  transition: border-color .2s, background .2s, transform .2s;
+}
+
+.tool:hover {
+  border-color: rgba(40, 214, 154, .4);
+  background: var(--surface-3);
+}
+
+.tool-icon {
+  color: var(--green);
+  background: rgba(40, 214, 154, .09);
+  border: 1px solid rgba(40, 214, 154, .15);
+  border-radius: 12px;
+  width: 39px;
+  height: 39px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tool strong {
+  color: var(--text);
+}
+
+.arrow,
+.scan-arrow {
+  color: var(--green);
+}
+
+.activity-panel {
+  padding: 20px;
+}
+
+.empty-activity {
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+}
+
+.empty-activity span {
+  color: var(--silver);
+}
+
+.workspace {
+  padding: 22px;
+}
+
+.workspace h2 {
+  color: var(--text);
+}
+
+.workspace p {
+  color: var(--muted);
+}
+
+.notice {
+  background: rgba(40, 214, 154, .045);
+  border-color: rgba(40, 214, 154, .15);
+}
+
+.notice > span {
+  color: var(--green);
+}
+
+.notice p {
+  color: var(--silver);
+}
+
+footer {
+  color: var(--muted);
+}
+
+footer span:first-child {
+  color: var(--green);
+}
+
+/* Scanner components — preserve existing functionality */
+.scanner-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--text);
+}
+
+#scanFileDetails,
+#manualHashLookup,
+.advanced-tools {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 15px;
+}
+
+input,
+select,
+textarea {
+  background: #0b1210;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .hero {
+    padding: 19px;
+    border-radius: 17px;
+  }
+
+  .security-panel {
+    padding: 17px;
+  }
+
+  .overview-card {
+    padding: 14px;
+  }
+
+  .tool {
+    padding: 15px;
+  }
+
+  .workspace {
+    padding: 16px;
+  }
+}
+
+/* SPIDER Antivirus — Premium Scanner */
+.scanner-card {
+  padding: 22px;
+  background: linear-gradient(145deg, #14201b, #0d1512);
+  border: 1px solid rgba(40, 214, 154, .19);
+  border-radius: 20px;
+}
+
+.scanner-card h3 {
+  color: #edf5f0;
+  font-size: 17px;
+}
+
+.scanner-card p,
+.scanner-card > small {
+  color: #9aada3;
+  line-height: 1.9;
+}
+
+.scanner-card button,
+#manualHashLookup button,
+#compareHash,
+#hashButton,
+#copyHash,
+#chooseScanFolder,
+#startFolderScan {
+  background: linear-gradient(110deg, #087c59, #16a875);
+  color: #fff;
+  border: 1px solid rgba(91, 255, 190, .22);
+  border-radius: 11px;
+  padding: 12px 17px;
+  font-weight: bold;
+  transition: filter .2s, transform .2s;
+}
+
+.scanner-card button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.scanner-card button:not(:disabled):active {
+  transform: scale(.98);
+}
+
+#chooseScanFolder,
+#startFolderScan {
+  margin: 8px 5px 12px 0;
+}
+
+#scanFileDetails {
+  margin-top: 17px;
+  padding: 17px;
+  background: #0b1210;
+}
+
+#scanFileDetails p {
+  border-bottom: 1px solid rgba(176, 205, 190, .09);
+  padding-bottom: 9px;
+}
+
+#scanFileDetails strong {
+  color: #edf5f0;
+  overflow-wrap: anywhere;
+}
+
+#scanStatus,
+#folderScanStatus,
+#folderScanProgress {
+  padding: 12px 14px;
+  background: rgba(40, 214, 154, .055);
+  border: 1px solid rgba(40, 214, 154, .13);
+  border-radius: 11px;
+  color: #b8c8c0;
+  line-height: 1.8;
+}
+
+.advanced-tools {
+  margin: 18px 0;
+  background: #0b1210;
+}
+
+.advanced-tools summary {
+  color: #28d69a;
+  font-weight: bold;
+  padding: 5px;
+  cursor: pointer;
+}
+
+.advanced-tools input,
+.scanner-card input {
+  width: 100%;
+  min-height: 45px;
+  padding: 11px;
+  margin: 9px 0;
+  direction: ltr;
+  text-align: left;
+}
+
+.threat-result {
+  border-radius: 12px;
+  padding: 14px;
+  line-height: 1.9;
+}
+
+.threat-result.is-threat {
+  background: rgba(220, 55, 55, .10);
+  border: 1px solid rgba(255, 90, 90, .35);
+}
+
+.threat-result.is-clean-unknown {
+  background: rgba(40, 214, 154, .07);
+  border: 1px solid rgba(40, 214, 154, .25);
+}
+
+.threat-result.is-unknown {
+  background: rgba(190, 160, 80, .08);
+  border: 1px solid rgba(190, 160, 80, .25);
+}
+
+#folderScanResults {
+  margin-top: 15px;
+}
+
+@media (max-width: 600px) {
+  .scanner-card {
+    padding: 16px;
+  }
+
+  #chooseScanFolder,
+  #startFolderScan,
+  .scanner-card button {
+    max-width: 100%;
+  }
+}
+
+
+/* SPIDER Antivirus — Bottom Navigation */
+body {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+
+.bottom-nav {
+  position: fixed;
+  z-index: 30;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: min(100%, 760px);
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  padding: 9px 10px calc(9px + env(safe-area-inset-bottom));
+  background: rgba(8, 15, 12, .96);
+  border: 1px solid rgba(176, 205, 190, .14);
+  border-bottom: 0;
+  border-radius: 17px 17px 0 0;
+  backdrop-filter: blur(18px);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 53px;
+  padding: 5px 2px;
+  color: #91a39a;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 10px;
+}
+
+.nav-icon {
+  font-size: 21px;
+  line-height: 1;
+}
+
+.nav-item.active {
+  color: #28d69a;
+  background: rgba(40, 214, 154, .09);
+  border-color: rgba(40, 214, 154, .17);
+}
+
+.about-card {
+  padding: 25px 18px;
+  text-align: center;
+  background: linear-gradient(145deg, #14201b, #0b1210);
+  border: 1px solid rgba(40, 214, 154, .2);
+  border-radius: 20px;
+}
+
+.about-mark {
+  display: grid;
+  place-items: center;
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 12px;
+  color: #28d69a;
+  font-size: 34px;
+  border: 1px solid rgba(40, 214, 154, .35);
+  border-radius: 18px;
+}
+
+.about-brand {
+  color: #edf5f0;
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.about-brand span {
+  color: #28d69a;
+}
+
+.about-card h3 {
+  margin: 22px 0 8px;
+  color: #91a39a;
+  font-size: 13px;
+}
+
+.about-developer {
+  color: #edf5f0;
+  font-size: 18px;
+}
+
+.about-contact {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.about-contact a {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px;
+  color: #28d69a;
+  text-decoration: none;
+  background: #0b1210;
+  border: 1px solid rgba(176, 205, 190, .13);
+  border-radius: 12px;
+}
+
+.about-contact a span {
+  color: #91a39a;
+  font-size: 11px;
+}
+
+.about-contact a strong {
+  overflow-wrap: anywhere;
+}
+
+.about-note {
+  margin-top: 22px;
+  color: #91a39a;
+  font-size: 11px;
+}
+
+
+/* SPIDER Antivirus — premium operational loading indicators */
+.scan-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 14px 0;
+  padding: 15px;
+  color: #bcebd8;
+  background: linear-gradient(110deg, rgba(40,214,154,.09), rgba(40,214,154,.025));
+  border: 1px solid rgba(40,214,154,.2);
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+.scan-spinner {
+  position: relative;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  border: 3px solid transparent;
+  border-top-color: #00BFFF;
+  border-right-color: rgba(0,191,255,.25);
+  border-radius: 50%;
+  box-shadow: 0 0 18px rgba(0,191,255,.3), 0 0 28px rgba(255,59,92,.12);
+  animation: securityPiSpin 1.2s linear infinite;
+}
+.scan-spinner::before,
+.scan-spinner::after {
+  content: "";
+  position: absolute;
+  border: 3px solid transparent;
+  border-radius: 50%;
+}
+.scan-spinner::before {
+  inset: 7px;
+  border-top-color: #FF3B5C;
+  border-left-color: rgba(255,59,92,.3);
+  animation: securityPiSpin 1.8s linear infinite reverse;
+}
+.scan-spinner::after {
+  inset: 17px;
+  border-top-color: #00BFFF;
+  border-right-color: rgba(0,191,255,.25);
+  animation: securityPiSpin 2.4s linear infinite;
+}
+
+@keyframes securityPiSpin {
+  to { transform: rotate(360deg); }
+}
+
+.scan-loading[hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-spinner {
+    animation-duration: 2.5s;
+  }
+}
+
+
+/* SPIDER Antivirus - Security reports */
+.report-header {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0;
+}
+.report-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.report-stat {
+  min-width: 0;
+  padding: 13px 9px;
+  border: 1px solid rgba(0, 191, 255, .16);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .035);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.report-stat span {
+  color: #aab8c2;
+  font-size: 11px;
+}
+.report-stat strong {
+  color: #00d69a;
+  font-size: 20px;
+}
+.report-clear {
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid rgba(255, 59, 92, .35);
+  border-radius: 10px;
+  color: #ff7188;
+  background: rgba(255, 59, 92, .07);
+  font: inherit;
+  cursor: pointer;
+}
+.report-clear:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+.report-empty {
+  padding: 28px 14px;
+  text-align: center;
+  color: #aab8c2;
+}
+.report-list {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 24px;
+}
+.report-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid rgba(0, 191, 255, .14);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, .035);
+  overflow-wrap: anywhere;
+}
+.report-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.report-type {
+  color: #e8f0f5;
+  font-size: 13px;
+}
+.report-time,
+.report-details {
+  color: #91a1ad;
+  font-size: 11px;
+}
+.report-filename {
+  margin: 12px 0 7px;
+  color: #e0e8ed;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.report-status {
+  margin: 9px 0;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.report-status.status-threat { color: #ff7188; }
+.report-status.status-not-found { color: #e4c879; }
+.report-status.status-db-unavailable,
+.report-status.status-error,
+.report-status.status-invalid-hash { color: #ff9b72; }
+.report-status.status-completed { color: #00d69a; }
+.report-hash {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  color: #91a1ad;
+  font-size: 11px;
+}
+.report-hash code {
+  direction: ltr;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: #a8d9ef;
+}
+.report-details { line-height: 1.9; }
+
+@media (max-width: 360px) {
+  .report-summary { gap: 5px; }
+  .report-stat { padding: 10px 6px; }
+  .report-stat span { font-size: 10px; }
+  .report-stat strong { font-size: 17px; }
+}
+
+/* SPIDER Antivirus - Installed Apps */
+.apps-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.apps-count {
+  color: #00d69a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.apps-refresh {
+  border: 1px solid #176b55;
+  border-radius: 10px;
+  padding: 9px 15px;
+  background: #0c3028;
+  color: #65e5b9;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.apps-refresh:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.apps-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.app-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #183d37;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #10241f, #0a1515);
+}
+
+.app-icon {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #17241f;
+}
+
+.app-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.app-name {
+  color: #edf6ff;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.app-package {
+  color: #91a1ad;
+  font-size: 11px;
+  direction: ltr;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.apps-message {
+  padding: 18px;
+  border: 1px solid #183d37;
+  border-radius: 12px;
+  background: #0b1916;
+  color: #a9c5ba;
+  font-size: 13px;
+  line-height: 2;
+  text-align: center;
+}
+
+/* =========================================
+   SPIDER Antivirus — Premium Glassmorphism UI
+   ========================================= */
+
+:root {
+  --glass-bg: rgba(21, 34, 29, .62);
+  --glass-border: rgba(174, 226, 200, .14);
+  --glass-highlight: rgba(255, 255, 255, .055);
+  --glass-shadow: 0 16px 42px rgba(0, 0, 0, .28);
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(40, 214, 154, .16), transparent 48%),
+    radial-gradient(ellipse at 0% 55%, rgba(20, 100, 72, .10), transparent 42%),
+    linear-gradient(160deg, #080e0c, #0b1410 55%, #080d0c);
+}
+
+.topbar {
+  background: rgba(8, 15, 12, .76);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.shield {
+  box-shadow:
+    0 0 24px rgba(40, 214, 154, .13),
+    inset 0 1px rgba(255, 255, 255, .12);
+}
+
+.hero {
+  background:
+    linear-gradient(125deg, rgba(28, 57, 43, .76), rgba(13, 25, 19, .72));
+  border: 1px solid rgba(104, 221, 169, .22);
+  box-shadow: var(--glass-shadow), inset 0 1px var(--glass-highlight);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.hero-icon {
+  filter: drop-shadow(0 0 12px rgba(40, 214, 154, .32));
+}
+
+.security-panel,
+.overview-card,
+.tool,
+.activity-panel,
+.workspace,
+.notice,
+.scanner-card,
+.report-card,
+.app-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px var(--glass-highlight);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.security-panel {
+  background: linear-gradient(145deg, rgba(27, 49, 38, .78), rgba(13, 24, 19, .76));
+}
+
+.security-state,
+#scanFileDetails,
+#manualHashLookup,
+.advanced-tools {
+  background: rgba(5, 14, 10, .48);
+  border: 1px solid rgba(174, 226, 200, .12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.overview-card {
+  transition: transform .22s ease, border-color .22s ease;
+}
+
+.overview-card:hover,
+.tool:hover,
+.app-card:hover,
+.report-card:hover {
+  border-color: rgba(40, 214, 154, .34);
+  transform: translateY(-2px);
+}
+
+.tool {
+  position: relative;
+  overflow: hidden;
+  transition: transform .22s ease, border-color .22s ease, background .22s ease;
+}
+
+.tool::before,
+.security-panel::before,
+.scanner-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16%;
+  right: 16%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(170, 255, 215, .28), transparent);
+  pointer-events: none;
+}
+
+.security-panel,
+.scanner-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.tool-icon,
+.overview-icon {
+  filter: drop-shadow(0 0 9px rgba(40, 214, 154, .20));
+}
+
+.scan-cta,
+.scanner-card button,
+#manualHashLookup button,
+#compareHash,
+#hashButton,
+#copyHash,
+#chooseScanFolder,
+#startFolderScan {
+  box-shadow:
+    0 8px 22px rgba(8, 124, 89, .22),
+    inset 0 1px rgba(255, 255, 255, .15);
+  transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
+}
+
+.scan-cta:hover,
+.scanner-card button:not(:disabled):hover,
+#manualHashLookup button:hover,
+#compareHash:hover,
+#hashButton:hover,
+#copyHash:hover,
+#chooseScanFolder:hover,
+#startFolderScan:hover {
+  filter: brightness(1.12);
+  box-shadow: 0 10px 28px rgba(8, 124, 89, .32);
+}
+
+input,
+select,
+textarea {
+  background: rgba(5, 14, 10, .72);
+  border-color: var(--glass-border);
+}
+
+#scanStatus,
+#folderScanStatus,
+#folderScanProgress {
+  background: rgba(40, 214, 154, .07);
+  border-color: rgba(40, 214, 154, .18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.report-card {
+  border-color: rgba(174, 226, 200, .13);
+}
+
+.report-type,
+.report-filename {
+  color: var(--text);
+}
+
+.report-hash code {
+  color: #b6e8d0;
+}
+
+.app-card {
+  background: rgba(21, 34, 29, .68);
+}
+
+.app-icon {
+  border: 1px solid var(--glass-border);
+}
+
+.apps-refresh {
+  background: rgba(40, 214, 154, .09);
+  border-color: rgba(40, 214, 154, .24);
+}
+
+.bottom-nav {
+  background: rgba(8, 15, 12, .78);
+  border: 1px solid var(--glass-border);
+  border-bottom: 0;
+  box-shadow: 0 -12px 35px rgba(0, 0, 0, .24);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .hero,
+  .security-panel,
+  .scanner-card {
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .hero {
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool,
+  .overview-card,
+  .scan-cta,
+  .scanner-card button {
+    transition: none;
+  }
+}
+
+/* SPIDER Antivirus — Enterprise Antivirus Buttons */
+
+:root {
+  --btn-primary: #159B70;
+  --btn-primary-light: #25C995;
+  --btn-border: rgba(165, 225, 194, .19);
+  --btn-focus: rgba(40, 214, 154, .38);
+}
+
+.btn,
+.scan-cta,
+.scanner-card button,
+#manualHashLookup button,
+#compareHash,
+#hashButton,
+#copyHash,
+#chooseScanFolder,
+#startFolderScan,
+.apps-refresh,
+.report-clear,
+.lang,
+.back {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: .1px;
+  cursor: pointer;
+  transition:
+    transform .18s ease,
+    background .18s ease,
+    border-color .18s ease,
+    box-shadow .18s ease,
+    filter .18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-primary,
+.scan-cta,
+.scanner-card button,
+#manualHashLookup button,
+#compareHash,
+#hashButton,
+#copyHash,
+#chooseScanFolder,
+#startFolderScan {
+  color: #fff;
+  background: linear-gradient(135deg, #087C59, #19AE7B 60%, #25C995);
+  border: 1px solid rgba(115, 255, 195, .28);
+  box-shadow:
+    0 7px 20px rgba(8, 124, 89, .24),
+    inset 0 1px rgba(255,255,255,.19);
+}
+
+.btn-primary:hover,
+.scan-cta:hover,
+.scanner-card button:not(:disabled):hover,
+#manualHashLookup button:hover,
+#compareHash:hover,
+#hashButton:hover,
+#copyHash:hover,
+#chooseScanFolder:hover,
+#startFolderScan:hover {
+  filter: brightness(1.12);
+  box-shadow:
+    0 10px 26px rgba(8, 124, 89, .34),
+    inset 0 1px rgba(255,255,255,.22);
+  transform: translateY(-1px);
+}
+
+.btn-secondary,
+.apps-refresh,
+.lang,
+.back {
+  color: #C5D8CD;
+  background: linear-gradient(145deg, rgba(37, 57, 46, .82), rgba(19, 32, 25, .88));
+  border: 1px solid var(--btn-border);
+  box-shadow: inset 0 1px rgba(255,255,255,.055);
+}
+
+.btn-secondary:hover,
+.apps-refresh:hover,
+.lang:hover,
+.back:hover {
+  border-color: rgba(40, 214, 154, .42);
+  background: rgba(40, 214, 154, .10);
+}
+
+.btn-success {
+  color: #D7FFEC;
+  background: linear-gradient(135deg, #087C59, #159B70);
+  border: 1px solid rgba(40, 214, 154, .3);
+}
+
+.btn-danger,
+.report-clear {
+  color: #FFADB6;
+  background: linear-gradient(145deg, rgba(115, 29, 42, .34), rgba(66, 22, 30, .58));
+  border: 1px solid rgba(255, 105, 125, .32);
+}
+
+.btn-danger:hover,
+.report-clear:not(:disabled):hover {
+  background: rgba(180, 40, 58, .24);
+  border-color: rgba(255, 105, 125, .55);
+}
+
+.btn-ghost {
+  color: #48DDA8;
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.btn-ghost:hover {
+  background: rgba(40, 214, 154, .08);
+  border-color: rgba(40, 214, 154, .18);
+}
+
+.btn:active,
+.scan-cta:active,
+.scanner-card button:not(:disabled):active,
+.apps-refresh:active,
+.lang:active,
+.back:active {
+  transform: scale(.975);
+}
+
+.btn:disabled,
+.scanner-card button:disabled,
+.report-clear:disabled,
+.apps-refresh:disabled {
+  opacity: .43;
+  cursor: not-allowed;
+  transform: none;
+  filter: grayscale(.25);
+  box-shadow: none;
+}
+
+.btn:focus-visible,
+.scan-cta:focus-visible,
+.scanner-card button:focus-visible,
+.apps-refresh:focus-visible,
+.report-clear:focus-visible,
+.lang:focus-visible,
+.back:focus-visible {
+  outline: 2px solid #35DDA5;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--btn-focus);
+}
+
+.btn-loading {
+  pointer-events: none;
+  opacity: .78;
+  cursor: wait;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .scan-cta,
+  .scanner-card button,
+  .apps-refresh,
+  .report-clear,
+  .lang,
+  .back {
+    transition: none;
+  }
+}
+
+/* SPIDER Antivirus — Dark Neon Green Identity */
+
+:root {
+  --bg: #06140F;
+  --bg2: #0B2419;
+  --primary: #39FF14;
+  --secondary: #00E5A0;
+  --accent: #A8FF60;
+  --text: #E8FFF0;
+  --muted: #A0D4B8;
+
+  --blue: #00E5A0;
+  --blue2: #39FF14;
+  --line: rgba(0,229,160,.17);
+  --glow: rgba(57,255,20,.18);
+
+  --glass-bg: rgba(11,36,25,.76);
+  --glass-border: rgba(0,229,160,.18);
+
+  --btn-primary: #00E5A0;
+  --btn-primary-light: #39FF14;
+  --btn-border: rgba(0,229,160,.25);
+  --btn-focus: rgba(57,255,20,.32);
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(0,229,160,.10), transparent 34%),
+    radial-gradient(ellipse at 88% 90%, rgba(57,255,20,.055), transparent 35%),
+    linear-gradient(145deg, #06140F, #0B2419) !important;
+  color: #E8FFF0;
+}
+
+h1, h2, h3, h4,
+.section-heading,
+.tool-title,
+.app-name {
+  color: #E8FFF0;
+}
+
+p, .muted, .app-package,
+.empty-activity {
+  color: #A0D4B8;
+}
+
+.btn-primary,
+.scan-cta,
+.scanner-card button,
+#manualHashLookup button,
+#compareHash,
+#hashButton,
+#copyHash,
+#chooseScanFolder,
+#startFolderScan {
+  color: #06140F;
+  background: linear-gradient(135deg, #00E5A0, #39FF14) !important;
+  border: 1px solid rgba(168,255,96,.55);
+  box-shadow: 0 0 18px rgba(57,255,20,.16);
+}
+
+.btn-primary:hover,
+.scan-cta:hover {
+  box-shadow: 0 0 25px rgba(57,255,20,.32);
+}
+
+
+/* SPIDER Antivirus — FINAL NEON FOREST THEME */
+
+:root {
+  --bg: #06140F;
+  --bg2: #0B2419;
+  --primary: #39FF14;
+  --secondary: #00E5A0;
+  --accent: #A8FF60;
+  --text: #E8FFF0;
+  --muted: #A0D4B8;
+
+  --glass-bg: rgba(11,36,25,.78);
+  --glass-border: rgba(0,229,160,.20);
+  --line: rgba(0,229,160,.17);
+  --glow: rgba(57,255,20,.20);
+
+  --btn-primary: #00E5A0;
+  --btn-primary-light: #39FF14;
+  --btn-border: rgba(0,229,160,.28);
+  --btn-focus: rgba(57,255,20,.35);
+}
+
+html, body {
+  background-color: #06140F !important;
+  color: #E8FFF0;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(0,229,160,.12), transparent 34%),
+    radial-gradient(ellipse at 88% 90%, rgba(57,255,20,.07), transparent 36%),
+    linear-gradient(145deg, #06140F, #0B2419) !important;
+}
+
+/* Glass surfaces */
+.topbar,
+.security-panel,
+.overview-card,
+.tool,
+.activity-panel,
+.workspace,
+.notice,
+.scanner-card,
+.report-card,
+.app-card,
+.bottom-nav {
+  background: rgba(11,36,25,.78) !important;
+  border: 1px solid rgba(0,229,160,.20) !important;
+  color: #E8FFF0;
+  box-shadow:
+    0 8px 28px rgba(0,0,0,.24),
+    inset 0 1px rgba(255,255,255,.035);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Typography */
+h1, h2, h3, h4,
+.section-heading,
+.tool-title,
+.app-name,
+.security-state {
+  color: #E8FFF0;
+}
+
+p,
+.muted,
+.app-package,
+.empty-activity,
+.caption {
+  color: #A0D4B8;
+}
+
+/* Neon identity */
+.brand .shield,
+.hero-icon,
+.security-symbol,
+.tool-icon {
+  color: #39FF14;
+  filter: drop-shadow(0 0 9px rgba(57,255,20,.28));
+}
+
+.status,
+.security-state {
+  border-color: rgba(0,229,160,.24);
+}
+
+.section-heading {
+  text-shadow: 0 0 16px rgba(0,229,160,.10);
+}
+
+/* Primary actions */
+.btn-primary,
+.scan-cta,
+.scanner-card button,
+#manualHashLookup button,
+#compareHash,
+#hashButton,
+#copyHash,
+#chooseScanFolder,
+#startFolderScan {
+  color: #06140F !important;
+  background: linear-gradient(135deg, #00E5A0, #39FF14) !important;
+  border: 1px solid rgba(168,255,96,.55) !important;
+  box-shadow:
+    0 6px 20px rgba(0,229,160,.18),
+    inset 0 1px rgba(255,255,255,.28);
+  font-weight: 800;
+}
+
+.btn-primary:hover,
+.scan-cta:hover,
+.scanner-card button:not(:disabled):hover {
+  box-shadow: 0 0 26px rgba(57,255,20,.30);
+  filter: brightness(1.08);
+}
+
+/* Secondary actions */
+.btn-secondary,
+.apps-refresh,
+.lang,
+.back {
+  color: #A0D4B8;
+  background: rgba(11,36,25,.85);
+  border-color: rgba(0,229,160,.24);
+}
+
+/* Inputs */
+input,
+select,
+textarea {
+  color: #E8FFF0;
+  background: rgba(6,20,15,.88);
+  border-color: rgba(0,229,160,.22);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #00E5A0;
+  box-shadow: 0 0 0 3px rgba(0,229,160,.12);
+  outline: none;
+}
+
+/* Navigation */
+.bottom-nav {
+  border-top: 1px solid rgba(0,229,160,.22) !important;
+}
+
+.nav-item.active,
+.nav-item[aria-current="page"] {
+  color: #39FF14;
+}
+
+/* Subtle neon hover */
+.overview-card:hover,
+.tool:hover,
+.app-card:hover,
+.report-card:hover {
+  border-color: rgba(57,255,20,.34) !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,.25),
+              0 0 16px rgba(0,229,160,.08);
+}
+
+
+
+/* SPIDER Antivirus — Scan Button Crack Animation */
+#startFolderScan {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.scan-crack-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.scan-crack-overlay path {
+  fill: none;
+  stroke: rgba(235, 255, 246, .95);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 5px #e8fff0) drop-shadow(0 0 9px #00e5a0);
+  animation: scan-crack-draw 900ms ease-out forwards;
+}
+
+@keyframes scan-crack-draw {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  12% { opacity: 1; }
+  78% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-crack-overlay { display: none; }
+}
+
+#startFolderScan.scan-crack-active {
+  animation: scan-button-glow 1100ms ease-out;
+}
+
+@keyframes scan-button-glow {
+  0%, 100% {
+    box-shadow: 0 6px 20px rgba(0,229,160,.18);
+  }
+  25%, 65% {
+    box-shadow: 0 0 28px rgba(57,255,20,.72),
+                0 0 48px rgba(0,229,160,.42),
+                inset 0 0 15px rgba(255,255,255,.32);
+  }
+}
+
+/* Spider Antivirus - Bright Spider Logos */
+.brand .shield,
+.about-mark {
+  color: #F4FFFF;
+  filter:
+    brightness(1.8)
+    drop-shadow(0 0 5px rgba(255,255,255,.75))
+    drop-shadow(0 0 12px rgba(0,220,255,.65));
+  border-color: rgba(130,235,255,.75);
+  background: linear-gradient(145deg, #173D55, #0A1928);
+  box-shadow:
+    0 0 18px rgba(0,220,255,.28),
+    inset 0 0 10px rgba(255,255,255,.12);
+}
+
+/* Spider Antivirus header logo */
+.brand-logo {
+  display: block;
+  width: 172px;
+  max-width: 42vw;
+  height: 54px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* Header logo size adjustment */
+.brand-logo {
+  width: 240px;
+  max-width: 62vw;
+  height: auto;
+  max-height: 76px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* Final header logo layout */
+.topbar {
+  min-height: 100px;
+  padding: 10px 16px;
+}
+
+.brand {
+  flex: 1;
+  min-width: 0;
+}
+
+.brand-logo {
+  width: 280px;
+  max-width: 72vw;
+  height: 88px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+
+/* SPIDER Antivirus - folder scan success animation */
+.scan-success-animation {
+  display: flex;
+  justify-content: center;
+  padding: 18px 0 8px;
+}
+
+.scan-success-shield {
+  width: 112px;
+  height: 112px;
+  overflow: visible;
+  animation: spiderShieldPop .55s cubic-bezier(.2, 1.5, .5, 1) both;
+}
+
+.scan-success-outline,
+.scan-success-check {
+  fill: none;
+  stroke: #20df91;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.scan-success-outline {
+  animation: spiderDrawShield .85s .25s ease-out forwards;
+}
+
+.scan-success-check {
+  stroke-width: 5;
+  animation: spiderDrawCheck .45s 1.05s ease-out forwards;
+}
+
+@keyframes spiderShieldPop {
+  from { opacity: 0; transform: scale(.55); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes spiderDrawShield {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes spiderDrawCheck {
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-success-shield,
+  .scan-success-outline,
+  .scan-success-check {
+    animation: none;
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Final SPIDER header layout */
+.topbar {
+  position: sticky;
+  min-height: 112px;
+  padding: 10px 12px;
+  justify-content: center;
+  overflow: visible;
+}
+
+.topbar .brand {
+  width: 100%;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+}
+
+.topbar .brand-logo {
+  display: block;
+  width: min(440px, 88vw);
+  max-width: 88vw;
+  height: 100px;
+  max-height: 100px;
+  object-fit: contain;
+  object-position: center;
+}
+
+.topbar #language {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 20;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+
+/* About icon size fix */
+.about-mark img {
+  width: 52px;
+  height: 52px;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Security shield icon */
+.security-symbol img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+}
+
+/* SPIDER button corner position */
+.spider {
+  top: -20px;
+  left: -16px;
+  right: auto;
+}
+
+/* SPIDER corner icons inside tool buttons */
+#tools .tool {
+  position: relative;
+}
+
+#tools .tool .spider {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  top: 8px;
+  left: 8px;
+  right: auto;
+  transform: rotate(12deg);
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.4));
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* SPIDER animated web background */
+.spiderweb-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #39ff14;
+  opacity: 0.10;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  transform-origin: top center;
+  animation: spider-web-sway 14s ease-in-out infinite alternate;
+}
+
+.spiderweb-bg img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+@keyframes spider-web-sway {
+  from {
+    transform: rotate(-0.15deg) scale(1);
+  }
+  to {
+    transform: rotate(0.15deg) scale(1.005);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spiderweb-bg {
+    animation: none;
+  }
+}
+
+/* SPIDER web background - final layer order */
+body {
+  isolation: isolate;
+}
+
+.spiderweb-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.13;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.spiderweb-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* SPIDER web visibility fix */
+.spiderweb-bg {
+  z-index: 0;
+}
+
+.topbar,
+main {
+  position: relative;
+  z-index: 1;
+}
+
+/* SPIDER web - stronger visibility */
+.spiderweb-bg {
+  opacity: 0.18;
+}
+
+/* SPIDER background stacking correction */
+body {
+  position: relative;
+  isolation: isolate;
+}
+
+.spiderweb-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+.topbar,
+main {
+  position: relative;
+  z-index: 2;
+}
+
+/* SPIDER - Blue card borders */
+.security-panel,
+.overview-card,
+.tool,
+.activity-panel,
+.workspace,
+.notice,
+.scanner-card,
+.report-card,
+.app-card {
+  border-color: rgba(0, 174, 255, 0.65) !important;
+}
+
+/* SPIDER - Unified security tool SVG icons */
+.tool-icon svg {
+  width: 23px;
+  height: 23px;
+  display: block;
+  flex: 0 0 auto;
+  color: #39FF14;
+  stroke: currentColor;
+  overflow: visible;
+}
+
+.tool-icon {
+  color: #39FF14;
+  background: rgba(0, 229, 160, .07);
+  border-color: rgba(0, 229, 160, .20);
+  box-shadow: inset 0 0 12px rgba(0, 229, 160, .035);
+}
+
+.tool:hover .tool-icon {
+  background: rgba(0, 229, 160, .13);
+  border-color: rgba(0, 229, 160, .38);
+  box-shadow: 0 0 14px rgba(0, 229, 160, .12);
+}
+
+
+/* SPIDER - Refined emerald home scan action */
+.scan-cta {
+  min-height: 58px;
+  padding: 13px 17px;
+  gap: 12px;
+  color: #effff8 !important;
+  background: linear-gradient(110deg, #087653 0%, #0da875 55%, #19bd86 100%) !important;
+  border: 1px solid rgba(126, 255, 202, .34) !important;
+  border-radius: 15px;
+  box-shadow:
+    0 7px 22px rgba(0, 170, 112, .22),
+    0 0 18px rgba(0, 229, 160, .10),
+    inset 0 1px rgba(255,255,255,.20);
+  transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
+}
+
+.scan-cta .scan-symbol {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  color: #d7fff0;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 11px;
+}
+
+.scan-cta .scan-symbol img {
+  width: 26px;
+  height: 26px;
+  display: block;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.scan-cta .scan-arrow {
+  width: 27px;
+  height: 27px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: auto;
+  color: #eafff6;
+  background: rgba(0, 45, 31, .18);
+  border: 1px solid rgba(255,255,255,.17);
+  border-radius: 50%;
+}
+
+.scan-cta:hover {
+  filter: brightness(1.07);
+  box-shadow:
+    0 9px 26px rgba(0, 190, 125, .27),
+    0 0 22px rgba(0, 229, 160, .15),
+    inset 0 1px rgba(255,255,255,.22);
+}
+
+.scan-cta:active {
+  transform: scale(.985);
+}
+
+/* SPIDER - Cleaner dashboard card hierarchy */
+.security-panel {
+  padding: 20px;
+}
+
+.security-panel > .security-state {
+  margin: 18px 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.security-panel > .security-state .security-symbol {
+  flex: 0 0 42px;
+}
+
+/* SPIDER - Navy background test */
+body {
+  background:
+    radial-gradient(ellipse at 50% -15%, #1a3b61 0, transparent 48%),
+    radial-gradient(circle at 100% 45%, #12305255 0, transparent 35%),
+    #101b2d;
 }

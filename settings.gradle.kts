@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "SECURITY Pi"
+rootProject.name = "SPIDER Antivirus"
 include(":app")

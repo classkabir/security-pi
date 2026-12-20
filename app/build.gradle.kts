@@ -4,6 +4,9 @@ plugins {
 }
 
 android {
+    androidResources {
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*.scc:*~:!*.backup:!*.before-*"
+    }
     namespace = "com.securitypi.app"
     compileSdk = 35
 

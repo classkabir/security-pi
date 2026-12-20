@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1200 800"
+     preserveAspectRatio="xMidYMid slice">
+
+  <g fill="none" stroke="#C9BFA9"
+     stroke-width="1.5" opacity="1">
+
+    <!-- Main central spider web -->
+    <g>
+      <path d="
+        M600 400 L600 0
+        M600 400 L900 0
+        M600 400 L1200 100
+        M600 400 L1200 400
+        M600 400 L1200 700
+        M600 400 L900 800
+        M600 400 L600 800
+        M600 400 L300 800
+        M600 400 L0 700
+        M600 400 L0 400
+        M600 400 L0 100
+        M600 400 L300 0"/>
+
+      <circle cx="600" cy="400" r="90"/>
+      <circle cx="600" cy="400" r="180"/>
+      <circle cx="600" cy="400" r="280"/>
+      <circle cx="600" cy="400" r="390"/>
+      <circle cx="600" cy="400" r="510"/>
+    </g>
+
+    <!-- Top left web -->
+    <path d="
+      M0 0 L420 0 M0 0 L0 420
+      M0 0 L420 420
+      M0 0 L360 180
+      M0 0 L180 360
+      M80 0 Q80 80 0 80
+      M170 0 Q170 170 0 170
+      M270 0 Q270 270 0 270
+      M370 0 Q370 370 0 370"/>
+
+    <!-- Top right web -->
+    <path d="
+      M1200 0 L780 0 M1200 0 L1200 420
+      M1200 0 L780 420
+      M1200 0 L840 180
+      M1200 0 L1020 360
+      M1120 0 Q1120 80 1200 80
+      M1030 0 Q1030 170 1200 170
+      M930 0 Q930 270 1200 270
+      M830 0 Q830 370 1200 370"/>
+  </g>
+</svg>

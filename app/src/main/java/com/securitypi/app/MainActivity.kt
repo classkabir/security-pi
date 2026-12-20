@@ -1,6 +1,11 @@
 package com.securitypi.app
 
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.util.Base64
+import java.io.ByteArrayOutputStream
 import android.app.Activity
 import android.widget.ImageView
 import android.widget.FrameLayout
@@ -23,12 +28,15 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.WebSettings
+import android.webkit.ValueCallback
 
 class MainActivity : Activity() {
 
     private lateinit var webView: WebView
+    private var pendingFileCallback: ValueCallback<Array<Uri>>? = null
     companion object {
         private const val REQUEST_FOLDER = 1001
+        private const val REQUEST_FILE = 1002
         private const val MAX_SCAN_FILES = 10000
         private const val MAX_SCAN_DEPTH = 64
     }
@@ -40,6 +48,62 @@ class MainActivity : Activity() {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     inner class StorageBridge {
+        @JavascriptInterface
+        fun hasSelectedFolder(): Boolean {
+            return selectedFolderUri != null
+        }
+
+        @JavascriptInterface
+        fun getInstalledApps(): String {
+            return try {
+                val intent = Intent(Intent.ACTION_MAIN).apply {
+                    addCategory(Intent.CATEGORY_LAUNCHER)
+                }
+
+                val apps = packageManager.queryIntentActivities(intent, 0)
+                    .filter { it.activityInfo.packageName != packageName }
+                    .distinctBy { it.activityInfo.packageName }
+                    .sortedBy { it.loadLabel(packageManager).toString().lowercase() }
+                    .take(250)
+
+                val result = org.json.JSONArray()
+
+                for (info in apps) {
+                    try {
+                        val appName = info.loadLabel(packageManager).toString()
+                        val appPackage = info.activityInfo.packageName
+                        val drawable = info.loadIcon(packageManager)
+
+                        val bitmap = Bitmap.createBitmap(
+                            96, 96, Bitmap.Config.ARGB_8888
+                        )
+                        val canvas = Canvas(bitmap)
+                        drawable.setBounds(0, 0, 96, 96)
+                        drawable.draw(canvas)
+
+                        val output = ByteArrayOutputStream()
+                        bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)
+                        bitmap.recycle()
+
+                        val icon = Base64.encodeToString(
+                            output.toByteArray(), Base64.NO_WRAP
+                        )
+
+                        result.put(JSONObject().apply {
+                            put("name", appName)
+                            put("packageName", appPackage)
+                            put("icon", icon)
+                        })
+                    } catch (_: Exception) {
+                        // Skip apps whose metadata or icon cannot be loaded.
+                    }
+                }
+
+                result.toString()
+            } catch (_: Exception) {
+                "[]"
+            }
+        }
         @JavascriptInterface
         fun chooseFolder() {
             runOnUiThread {
@@ -87,7 +151,7 @@ class MainActivity : Activity() {
         }
 
         val splashView = ImageView(this).apply {
-            setImageResource(R.drawable.security_pi_splash)
+            setImageResource(R.drawable.spider_antivirus_splash)
             scaleType = ImageView.ScaleType.FIT_CENTER
             setBackgroundColor(Color.rgb(5, 8, 7))
             contentDescription = "SECURITY Pi"
@@ -128,7 +192,26 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            webChromeClient = WebChromeClient()
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    view: WebView?,
+                    filePathCallback: ValueCallback<Array<Uri>>,
+                    fileChooserParams: FileChooserParams
+                ): Boolean {
+                    pendingFileCallback?.onReceiveValue(null)
+                    pendingFileCallback = filePathCallback
+
+                    return try {
+                        val intent = fileChooserParams.createIntent()
+                        startActivityForResult(intent, REQUEST_FILE)
+                        true
+                    } catch (_: Exception) {
+                        pendingFileCallback?.onReceiveValue(null)
+                        pendingFileCallback = null
+                        false
+                    }
+                }
+            }
             loadUrl("file:///android_asset/index.html")
         }
 
@@ -154,6 +237,24 @@ class MainActivity : Activity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+
+        if (requestCode == REQUEST_FILE) {
+            val callback = pendingFileCallback
+            pendingFileCallback = null
+
+            try {
+                val result = if (resultCode == RESULT_OK && data != null) {
+                    WebChromeClient.FileChooserParams.parseResult(resultCode, data)
+                } else {
+                    null
+                }
+                callback?.onReceiveValue(result)
+            } catch (_: Exception) {
+                callback?.onReceiveValue(null)
+            }
+            return
+        }
+
         if (requestCode != REQUEST_FOLDER) return
 
         val uri = if (resultCode == RESULT_OK) data?.data else null
@@ -163,10 +264,23 @@ class MainActivity : Activity() {
                 if (flags and Intent.FLAG_GRANT_READ_URI_PERMISSION == 0) {
                     false
                 } else {
+                    val previousUri = selectedFolderUri
                     contentResolver.takePersistableUriPermission(uri, flags)
+
                     selectedFolderUri = uri
                     getSharedPreferences("security_pi", MODE_PRIVATE)
                         .edit().putString("selected_folder_uri", uri.toString()).apply()
+
+                    if (previousUri != null && previousUri != uri) {
+                        try {
+                            contentResolver.releasePersistableUriPermission(
+                                previousUri,
+                                Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            )
+                        } catch (_: Exception) {
+                            // Keep the new folder selection even if old grant cleanup fails.
+                        }
+                    }
                     true
                 }
             } else false
@@ -308,6 +422,8 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         activityDestroyed = true
+        pendingFileCallback?.onReceiveValue(null)
+        pendingFileCallback = null
         scanExecutor.shutdownNow()
 
         if (::webView.isInitialized) {
