@@ -12,6 +12,11 @@ import android.widget.FrameLayout
 import android.view.View
 import android.graphics.Color
 import android.os.Bundle
+import java.io.FileInputStream
+import java.io.File
+import android.provider.Settings
+import android.os.Environment
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import java.util.concurrent.Executors
@@ -35,24 +40,18 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var pendingFileCallback: ValueCallback<Array<Uri>>? = null
     companion object {
-        private const val REQUEST_FOLDER = 1001
         private const val REQUEST_FILE = 1002
         private const val MAX_SCAN_FILES = 10000
         private const val MAX_SCAN_DEPTH = 64
     }
 
-    @Volatile private var selectedFolderUri: Uri? = null
     @Volatile private var activityDestroyed = false
+    @Volatile private var pendingScanAfterPermission = false
     private val folderScanRunning = AtomicBoolean(false)
     private val scanExecutor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
 
     inner class StorageBridge {
-        @JavascriptInterface
-        fun hasSelectedFolder(): Boolean {
-            return selectedFolderUri != null
-        }
-
         @JavascriptInterface
         fun getInstalledApps(): String {
             return try {
@@ -105,50 +104,90 @@ class MainActivity : Activity() {
             }
         }
         @JavascriptInterface
-        fun chooseFolder() {
-            runOnUiThread {
-                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
-                    addFlags(Intent.FLAG_GRANT_PREFIX_URI_PERMISSION)
-                }
-                startActivityForResult(intent, REQUEST_FOLDER)
-            }
-        }
+        fun startStorageScan(): Boolean {
+            if (folderScanRunning.get()) return false
 
-        @JavascriptInterface
-        fun startFolderScan(): Boolean {
-            val folderUri = selectedFolderUri ?: return false
-            if (!folderScanRunning.compareAndSet(false, true)) return false
-
-            return try {
-                scanExecutor.execute {
-                    runFolderScan(folderUri)
+            if (!hasStorageAccess()) {
+                runOnUiThread {
+                    val opened = requestStorageAccess()
+                    if (!opened) {
+                        sendScanEvent(
+                            "window.SECURITYPiStoragePermissionResult && " +
+                                "window.SECURITYPiStoragePermissionResult(false, false);"
+                        )
+                    }
                 }
-                true
-            } catch (_: RejectedExecutionException) {
-                folderScanRunning.set(false)
-                false
+                return true
             }
+
+            return startStorageScanWorker()
         }
     }
 
+    private fun startStorageScanWorker(): Boolean {
+        if (!hasStorageAccess()) return false
+        if (!folderScanRunning.compareAndSet(false, true)) return false
+
+        return try {
+            scanExecutor.execute {
+                runStorageScan()
+            }
+            true
+        } catch (_: RejectedExecutionException) {
+            folderScanRunning.set(false)
+            false
+        }
+    }
+
+    private fun hasStorageAccess(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.R ||
+            Environment.isExternalStorageManager()
+    }
+
+    private fun requestStorageAccess(): Boolean {
+        if (hasStorageAccess()) return true
+
+        pendingScanAfterPermission = true
+        return try {
+            val intent = Intent(
+                Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                Uri.parse("package:$packageName")
+            )
+            startActivity(intent)
+            true
+        } catch (_: Exception) {
+            pendingScanAfterPermission = false
+            false
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        if (!pendingScanAfterPermission) return
+
+        pendingScanAfterPermission = false
+        val granted = hasStorageAccess()
+
+        if (granted && !activityDestroyed) {
+            val started = startStorageScanWorker()
+            if (!started) {
+                sendScanEvent(
+                    "window.SECURITYPiStoragePermissionResult && " +
+                        "window.SECURITYPiStoragePermissionResult(true, false);"
+                )
+            }
+        } else if (!activityDestroyed) {
+            sendScanEvent(
+                "window.SECURITYPiStoragePermissionResult && " +
+                    "window.SECURITYPiStoragePermissionResult(false, false);"
+            )
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
-
-        val prefs = getSharedPreferences("security_pi", MODE_PRIVATE)
-        selectedFolderUri = prefs.getString("selected_folder_uri", null)
-            ?.let { Uri.parse(it) }
-            ?.takeIf { savedUri ->
-                contentResolver.persistedUriPermissions.any {
-                    it.uri == savedUri && it.isReadPermission
-                }
-            }
-        if (selectedFolderUri == null) {
-            prefs.edit().remove("selected_folder_uri").apply()
-        }
 
         val splashView = ImageView(this).apply {
             setImageResource(R.drawable.spider_antivirus_splash)
@@ -255,51 +294,7 @@ class MainActivity : Activity() {
             return
         }
 
-        if (requestCode != REQUEST_FOLDER) return
 
-        val uri = if (resultCode == RESULT_OK) data?.data else null
-        val success = try {
-            if (uri != null) {
-                val flags = data?.flags?.and(Intent.FLAG_GRANT_READ_URI_PERMISSION) ?: 0
-                if (flags and Intent.FLAG_GRANT_READ_URI_PERMISSION == 0) {
-                    false
-                } else {
-                    val previousUri = selectedFolderUri
-                    contentResolver.takePersistableUriPermission(uri, flags)
-
-                    selectedFolderUri = uri
-                    getSharedPreferences("security_pi", MODE_PRIVATE)
-                        .edit().putString("selected_folder_uri", uri.toString()).apply()
-
-                    if (previousUri != null && previousUri != uri) {
-                        try {
-                            contentResolver.releasePersistableUriPermission(
-                                previousUri,
-                                Intent.FLAG_GRANT_READ_URI_PERMISSION
-                            )
-                        } catch (_: Exception) {
-                            // Keep the new folder selection even if old grant cleanup fails.
-                        }
-                    }
-                    true
-                }
-            } else false
-        } catch (_: Exception) {
-            false
-        }
-
-        val hasSelectedFolder = selectedFolderUri != null
-
-        if (::webView.isInitialized) {
-            webView.post {
-                if (!activityDestroyed) {
-                    webView.evaluateJavascript(
-                        "window.SECURITYPiFolderResult && window.SECURITYPiFolderResult($hasSelectedFolder);",
-                        null
-                    )
-                }
-            }
-        }
     }
 
     private fun sendScanEvent(script: String) {
@@ -312,35 +307,63 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun runFolderScan(folderUri: Uri) {
+    private fun runStorageScan() {
         var scanned = 0
+        var totalFiles = 0
         var errors = 0
         var limitReached = false
         var fatalError = ""
 
         try {
-            val root = DocumentFile.fromTreeUri(this, folderUri)
-                ?: throw IllegalStateException("Selected folder is unavailable")
-
-            if (!root.isDirectory) {
-                throw IllegalStateException("Selected location is not a folder")
+            val root = Environment.getExternalStorageDirectory()
+            if (!root.exists() || !root.isDirectory) {
+                throw IllegalStateException("Shared storage is unavailable")
             }
 
-            val stack = java.util.ArrayDeque<Pair<DocumentFile, Int>>()
+            val files = ArrayList<File>()
+            val stack = java.util.ArrayDeque<Pair<File, Int>>()
+            val visited = HashSet<String>()
             stack.addLast(Pair(root, 0))
 
-            while (stack.isNotEmpty() && !activityDestroyed && !Thread.currentThread().isInterrupted) {
+            while (stack.isNotEmpty() &&
+                !activityDestroyed &&
+                !Thread.currentThread().isInterrupted
+            ) {
                 val (directory, depth) = stack.removeLast()
 
-                val children = try {
-                    directory.listFiles()
+                val canonicalDirectory = try {
+                    directory.canonicalFile
                 } catch (_: Exception) {
+                    errors++
+                    continue
+                }
+
+                if (canonicalDirectory.path != directory.absoluteFile.path) {
+                    continue
+                }
+
+                if (!visited.add(canonicalDirectory.path)) {
+                    continue
+                }
+
+                val children = directory.listFiles()
+                if (children == null) {
                     errors++
                     continue
                 }
 
                 for (child in children) {
                     if (activityDestroyed || Thread.currentThread().isInterrupted) break
+
+                    val canonicalChild = try {
+                        child.canonicalFile
+                    } catch (_: Exception) {
+                        errors++
+                        continue
+                    }
+
+                    if (canonicalChild.path != child.absoluteFile.path) continue
+
                     if (child.isDirectory) {
                         if (depth < MAX_SCAN_DEPTH) {
                             stack.addLast(Pair(child, depth + 1))
@@ -348,69 +371,72 @@ class MainActivity : Activity() {
                             errors++
                         }
                     } else if (child.isFile) {
-                        if (scanned >= MAX_SCAN_FILES) {
+                        if (files.size >= MAX_SCAN_FILES) {
                             limitReached = true
                             break
                         }
-
-                        scanned++
-                        val fileName = child.name ?: "unknown"
-
-                        try {
-                            val hash = calculateSha256(child)
-                            sendScanEvent(
-                                "window.SECURITYPiScanFile && " +
-                                "window.SECURITYPiScanFile(" +
-                                "${JSONObject.quote(fileName)}," +
-                                "${JSONObject.quote(hash)},'');"
-                            )
-                        } catch (e: InterruptedException) {
-                            Thread.currentThread().interrupt()
-                            break
-                        } catch (e: Exception) {
-                            errors++
-                            sendScanEvent(
-                                "window.SECURITYPiScanFile && " +
-                                "window.SECURITYPiScanFile(" +
-                                "${JSONObject.quote(fileName)},''," +
-                                "${JSONObject.quote(e.message ?: "Read error")});"
-                            )
-                        }
-
-                        sendScanEvent(
-                            "window.SECURITYPiScanProgress && " +
-                            "window.SECURITYPiScanProgress(" +
-                            "$scanned,$errors,${JSONObject.quote(fileName)});"
-                        )
+                        files.add(child)
                     }
                 }
 
                 if (limitReached) break
             }
+
+            totalFiles = files.size
+
+            for (file in files) {
+                if (activityDestroyed || Thread.currentThread().isInterrupted) break
+
+                val fileName = file.name
+                try {
+                    val hash = calculateSha256(file)
+                    sendScanEvent(
+                        "window.SECURITYPiScanFile && " +
+                            "window.SECURITYPiScanFile(" +
+                            "${JSONObject.quote(fileName)}," +
+                            "${JSONObject.quote(hash)},'');"
+                    )
+                } catch (e: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    break
+                } catch (e: Exception) {
+                    errors++
+                    sendScanEvent(
+                        "window.SECURITYPiScanFile && " +
+                            "window.SECURITYPiScanFile(" +
+                            "${JSONObject.quote(fileName)},''," +
+                            "${JSONObject.quote(e.message ?: "Read error")});"
+                    )
+                }
+
+                scanned++
+                sendScanEvent(
+                    "window.SECURITYPiScanProgress && " +
+                        "window.SECURITYPiScanProgress(" +
+                        "$scanned,$totalFiles,$errors,${JSONObject.quote(fileName)});"
+                )
+            }
         } catch (e: Exception) {
-            fatalError = e.message ?: "Folder scan failed"
+            fatalError = e.message ?: "Storage scan failed"
             errors++
         } finally {
             folderScanRunning.set(false)
-
             sendScanEvent(
                 "window.SECURITYPiScanComplete && " +
-                "window.SECURITYPiScanComplete(" +
-                "$scanned,$errors,$limitReached," +
-                "${JSONObject.quote(fatalError)});"
+                    "window.SECURITYPiScanComplete(" +
+                    "$scanned,$totalFiles,$errors,$limitReached," +
+                    "${JSONObject.quote(fatalError)});"
             )
         }
     }
 
-    private fun calculateSha256(file: DocumentFile): String {
+    private fun calculateSha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
-        val input = contentResolver.openInputStream(file.uri)
-            ?: throw IllegalStateException("Cannot open file")
-        input.use { stream ->
+        FileInputStream(file).use { stream ->
             val buffer = ByteArray(64 * 1024)
             while (true) {
                 if (activityDestroyed || Thread.currentThread().isInterrupted) {
-                    throw InterruptedException("Folder scan cancelled")
+                    throw InterruptedException("Storage scan cancelled")
                 }
                 val count = stream.read(buffer)
                 if (count < 0) break

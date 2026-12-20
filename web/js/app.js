@@ -310,6 +310,7 @@ window.SECURITYPiFolderState = window.SECURITYPiFolderState || {
   selected: false,
   running: false,
   scanned: 0,
+  total: 0,
   errors: 0,
   threats: 0,
   notFound: 0,
@@ -353,23 +354,30 @@ function renderFolderScanItem(item, labels) {
   container.appendChild(card);
 }
 
-window.SECURITYPiFolderResult = function(success) {
+window.SECURITYPiStoragePermissionResult = function(granted, started) {
   const state = window.SECURITYPiFolderState;
-  state.selected = !!success;
-
   const status = document.getElementById("folderScanStatus");
   const button = document.getElementById("startFolderScan");
+  const loading = document.getElementById("folderScanLoading");
 
-  if (button) button.disabled = state.running;
-
-  if (status) {
-    status.hidden = false;
-    status.textContent = state.labels
-      ? (success ? state.labels.folderSelected : state.labels.folderSelectFailed)
-      : (success ? "پوشه با موفقیت انتخاب شد." : "انتخاب پوشه انجام نشد یا دسترسی ثبت نشد.");
+  if (granted && started) {
+    if (status && state.labels) {
+      status.hidden = false;
+      status.textContent = state.labels.folderRunning;
+    }
+    return;
   }
 
-  if (success && button && !state.running) button.click();
+  state.running = false;
+  if (loading) loading.hidden = true;
+  if (button) button.disabled = false;
+
+  if (status && state.labels) {
+    status.hidden = false;
+    status.textContent = !granted
+      ? state.labels.folderPermissionDenied
+      : state.labels.folderStartFailed;
+  }
 };
 
 window.SECURITYPiScanFile = function(fileName, hash, error) {
@@ -413,53 +421,33 @@ window.SECURITYPiScanFile = function(fileName, hash, error) {
   });
 };
 
-window.SECURITYPiScanProgress = function(scanned, errors, fileName) {
+window.SECURITYPiScanProgress = function(scanned, total, errors, fileName) {
   const state = window.SECURITYPiFolderState;
   state.scanned = Number(scanned) || 0;
+  state.total = Number(total) || 0;
   state.errors = Number(errors) || 0;
 
   const progress = document.getElementById("folderScanProgress");
   if (!progress || !state.labels) return;
 
+  const percent = state.total > 0
+    ? Math.min(100, Math.floor(state.scanned * 100 / state.total))
+    : 0;
+
   progress.hidden = false;
-  progress.textContent = state.labels.folderProgress + ": " + state.scanned +
+  progress.textContent = state.labels.folderProgress + ": " +
+    state.scanned + " / " + state.total + " (" + percent + "%)" +
     " | " + state.labels.folderErrors + ": " + state.errors +
     (fileName ? " | " + fileName : "");
 };
 
-function showFolderSuccessAnimation(status) {
-  const ns = "http://www.w3.org/2000/svg";
-  const wrap = document.createElement("div");
-  wrap.className = "scan-success-animation";
-  wrap.setAttribute("role", "img");
-  wrap.setAttribute("aria-label", "Scan completed");
-
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", "0 0 100 100");
-  svg.setAttribute("class", "scan-success-shield");
-  svg.setAttribute("aria-hidden", "true");
-
-  const shield = document.createElementNS(ns, "path");
-  shield.setAttribute("d", "M50 7 L84 20 V45 C84 68 69 84 50 94 C31 84 16 68 16 45 V20 Z");
-  shield.setAttribute("pathLength", "1");
-  shield.setAttribute("class", "scan-success-outline");
-
-  const check = document.createElementNS(ns, "path");
-  check.setAttribute("d", "M32 50 L44 62 L69 36");
-  check.setAttribute("pathLength", "1");
-  check.setAttribute("class", "scan-success-check");
-
-  svg.append(shield, check);
-  wrap.appendChild(svg);
-  status.appendChild(wrap);
-}
-
-window.SECURITYPiScanComplete = function(scanned, errors, limitReached, fatalError) {
+window.SECURITYPiScanComplete = function(scanned, total, errors, limitReached, fatalError) {
   const state = window.SECURITYPiFolderState;
   state.running = false;
   const loading = document.getElementById("folderScanLoading");
   if (loading) loading.hidden = true;
   state.scanned = Number(scanned) || 0;
+  state.total = Number(total) || 0;
   state.errors = Number(errors) || 0;
   state.limitReached = !!limitReached;
   state.fatalError = fatalError || "";
@@ -478,6 +466,7 @@ window.SECURITYPiScanComplete = function(scanned, errors, limitReached, fatalErr
 
     status.textContent = completionLabel +
       " — " + state.labels.folderProgress + ": " + state.scanned +
+      " / " + state.total +
       " | " + state.labels.folderErrors + ": " + state.errors +
       " | " + state.labels.folderThreats + ": " + state.threats +
       " | " + state.labels.folderNotFound + ": " + state.notFound +
@@ -486,15 +475,6 @@ window.SECURITYPiScanComplete = function(scanned, errors, limitReached, fatalErr
     if (state.limitReached) status.textContent += " — " + state.labels.folderLimit;
     if (state.fatalError) status.textContent += " — " + state.fatalError;
 
-    const cleanCompletion =
-      state.scanned > 0 &&
-      state.errors === 0 &&
-      !state.limitReached &&
-      !state.fatalError &&
-      state.threats === 0 &&
-      state.unknown === 0;
-
-    if (cleanCompletion) showFolderSuccessAnimation(status);
   }
 
   saveSecurityReport({
@@ -550,16 +530,18 @@ function renderScanner() {
     folderStart: "اسکن حافظه گوشی",
     folderSelected: "پوشه با موفقیت انتخاب شد.",
     folderSelectFailed: "انتخاب پوشه انجام نشد یا دسترسی ثبت نشد.",
-    folderNoAndroid: "انتخاب پوشه فقط در نسخه اندرویدی فعال است.",
-    folderRunning: "اسکن پوشه در حال انجام است.",
+    folderNoAndroid: "اسکن حافظه فقط در نسخه اندرویدی در دسترس است.",
+    folderPermissionDenied: "مجوز دسترسی به حافظه داده نشد؛ برای اسکن باید آن را فعال کنی.",
+    folderStartFailed: "شروع اسکن ممکن نشد؛ دوباره تلاش کن.",
+    folderRunning: "اسکن حافظه دستگاه در حال انجام است.",
     folderProgress: "فایل‌های بررسی‌شده",
     folderErrors: "خطاها",
     folderThreats: "تهدیدهای شناسایی‌شده",
     folderNotFound: "بدون تطابق در پایگاه",
     folderUnknownCount: "غیرقابل ارزیابی",
-    folderPartial: "اسکن ناقص پایان یافت",
-    folderFailed: "اسکن با خطا متوقف شد",
-    folderComplete: "اسکن پوشه پایان یافت",
+    folderPartial: "اسکن حافظه ناقص پایان یافت",
+    folderFailed: "اسکن حافظه با خطا متوقف شد",
+    folderComplete: "اسکن حافظه پایان یافت",
     folderLimit: "محدودیت تعداد فایل‌ها به پایان رسید.",
     folderFileError: "خطا در خواندن فایل",
     folderHashError: "هش فایل معتبر نیست.",
@@ -600,16 +582,18 @@ function renderScanner() {
     folderStart: "Scan my storage",
     folderSelected: "Folder selected successfully.",
     folderSelectFailed: "Folder selection failed or permission was not saved.",
-    folderNoAndroid: "Folder selection is available in the Android app only.",
-    folderRunning: "Folder scan is running.",
+    folderNoAndroid: "Storage scanning is available in the Android app only.",
+    folderPermissionDenied: "Storage permission was not granted. Enable it to scan.",
+    folderStartFailed: "Could not start scanning. Please try again.",
+    folderRunning: "Device storage scan is running.",
     folderProgress: "Files scanned",
     folderErrors: "Errors",
     folderThreats: "Detected threats",
     folderNotFound: "No database match",
     folderUnknownCount: "Unassessed",
-    folderPartial: "Folder scan partially completed",
-    folderFailed: "Folder scan failed",
-    folderComplete: "Folder scan completed",
+    folderPartial: "Storage scan partially completed",
+    folderFailed: "Storage scan failed",
+    folderComplete: "Storage scan completed",
     folderLimit: "The file-count limit was reached.",
     folderFileError: "File read error",
     folderHashError: "Invalid file hash.",
@@ -660,14 +644,6 @@ function renderScanner() {
   const folderState = window.SECURITYPiFolderState;
   folderState.labels = labels;
 
-  const androidBridge = window.SecurityPiAndroid;
-  if (androidBridge && typeof androidBridge.hasSelectedFolder === "function") {
-    try {
-      folderState.selected = !!androidBridge.hasSelectedFolder();
-    } catch (_) {
-      folderState.selected = false;
-    }
-  }
 
   const folderResults = $("folderScanResults");
   folderResults.replaceChildren();
@@ -707,15 +683,16 @@ function renderScanner() {
     if (folderState.fatalError) {
       folderStatus.textContent += " — " + folderState.fatalError;
     }
-  } else if (folderState.selected) {
-    folderStatus.hidden = false;
-    folderStatus.textContent = labels.folderSelected;
   }
 
-  if (folderState.scanned > 0) {
+  if (folderState.total > 0) {
+    const percent = Math.min(100, Math.floor(
+      folderState.scanned * 100 / folderState.total
+    ));
     folderProgress.hidden = false;
     folderProgress.textContent = labels.folderProgress + ": " +
-      folderState.scanned + " | " + labels.folderErrors + ": " +
+      folderState.scanned + " / " + folderState.total +
+      " (" + percent + "%) | " + labels.folderErrors + ": " +
       folderState.errors;
   }
 
@@ -759,32 +736,18 @@ function renderScanner() {
 
   folderButton.addEventListener("click", () => {
     const bridge = window.SecurityPiAndroid;
-
     if (folderState.running) return;
 
-    if (!bridge || typeof bridge.startFolderScan !== "function" ||
-        typeof bridge.chooseFolder !== "function") {
+    if (!bridge || typeof bridge.startStorageScan !== "function") {
       folderStatus.hidden = false;
       folderStatus.textContent = labels.folderNoAndroid;
-      return;
-    }
-
-    if (!folderState.selected) {
-      folderStatus.hidden = false;
-      folderStatus.textContent = fa
-        ? "لطفاً پوشه حافظه گوشی را انتخاب کن."
-        : "Please select a storage folder.";
-      try {
-        bridge.chooseFolder();
-      } catch (_) {
-        folderStatus.textContent = labels.folderSelectFailed;
-      }
       return;
     }
 
     playScanCrack(folderButton);
     folderState.results = [];
     folderState.scanned = 0;
+    folderState.total = 0;
     folderState.errors = 0;
     folderState.threats = 0;
     folderState.notFound = 0;
@@ -792,8 +755,8 @@ function renderScanner() {
     folderState.limitReached = false;
     folderState.fatalError = "";
     folderState.running = true;
-    folderLoading.hidden = false;
 
+    folderLoading.hidden = false;
     folderResults.replaceChildren();
     folderProgress.hidden = true;
     folderStatus.hidden = false;
@@ -801,23 +764,12 @@ function renderScanner() {
     folderButton.disabled = true;
 
     try {
-      const started = bridge.startFolderScan();
-
+      const started = bridge.startStorageScan();
       if (!started) {
-        folderState.running = false;
-        folderLoading.hidden = true;
-        folderButton.disabled = false;
-        folderStatus.textContent = fa
-          ? "شروع اسکن ممکن نشد؛ پوشه را دوباره انتخاب یا وضعیت اسکن را بررسی کن."
-          : "Could not start scanning. Re-select the folder or check scan status.";
+        window.SECURITYPiStoragePermissionResult(false, false);
       }
-    } catch (error) {
-      folderState.running = false;
-      folderLoading.hidden = true;
-      folderButton.disabled = false;
-      folderStatus.textContent = fa
-        ? "خطا در شروع اسکن پوشه."
-        : "Error starting folder scan.";
+    } catch (_) {
+      window.SECURITYPiStoragePermissionResult(false, false);
     }
   });
 
